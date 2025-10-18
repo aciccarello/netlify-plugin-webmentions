@@ -7,6 +7,9 @@
     "type": "git",
     "url": "git+https://github.com/aciccarello/netlify-plugin-webmentions.git"
   },
+  "scripts": {
+    "format": "prettier index.js -w"
+  },
   "author": "Luke Bonaccorsi",
   "license": "MIT",
   "keywords": [
@@ -21,6 +24,6 @@
     "@aciccarello/webmention": "^1.5.0"
   },
   "devDependencies": {
-    "prettier": "^2.2.1"
+    "prettier": "^3.6.2"
   }
 }

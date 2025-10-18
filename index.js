@@ -16,7 +16,7 @@ module.exports = {
 
     if (constants.IS_LOCAL || CONTEXT !== "production") {
       console.log(
-        "Skipping discovering webmentions because this isn't a production build"
+        "Skipping discovering webmentions because this isn't a production build",
       );
       return;
     }
@@ -26,7 +26,7 @@ module.exports = {
         console.log(
           `Discovering Webmentions in ${feedUrl} with a limit of ${limit} ${
             limit === 1 ? "entry" : "entries"
-          }`
+          }`,
         );
         console.log("");
 
@@ -38,7 +38,7 @@ module.exports = {
           if (res.length === 0) {
             if (wm.mentions.length) {
               console.log(
-                `No webmention endpoints found on ${wm.mentions.length} entries`
+                `No webmention endpoints found on ${wm.mentions.length} entries`,
               );
             } else {
               console.log("No webmention endpoints found");
@@ -53,7 +53,7 @@ module.exports = {
 
         wm.on("sent", (res) => {
           console.log(
-            `Sent ${res.source} to ${res.endpoint.url} (${res.endpoint.type})`
+            `Sent ${res.source} to ${res.endpoint.url} (${res.endpoint.type})`,
           );
           if (res.error) {
             console.log(`Error sending to ${res.endpoint.url}: ${res.error}`);
