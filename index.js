@@ -3,13 +3,15 @@ const {
   CONTEXT,
   URL,
   WEBMENTION_LIMIT,
+  WEBMENTION_FEED_LIMIT,
   WEBMENTION_FEED_PATH,
   WEBMENTION_BASE_URL,
 } = process.env;
 
 module.exports = {
   async onSuccess({ utils, constants, inputs }) {
-    const limit = inputs.limit || WEBMENTION_LIMIT || 1;
+    const limit = inputs.limit || WEBMENTION_LIMIT || 10;
+    const feedLimit = inputs.feedLimit || WEBMENTION_FEED_LIMIT || 1;
     const feedPath = inputs.feedPath || WEBMENTION_FEED_PATH || "feed.xml";
     const baseUrl = inputs.baseUrl || WEBMENTION_BASE_URL || URL;
     const feedUrl = `${baseUrl.replace(/\$/, "")}/${feedPath}`;
@@ -30,7 +32,7 @@ module.exports = {
         );
         console.log("");
 
-        const wm = new Webmention({ limit, send: true });
+        const wm = new Webmention({ limit, feedLimit, send: true });
 
         wm.on("error", (e) => reject(e));
 

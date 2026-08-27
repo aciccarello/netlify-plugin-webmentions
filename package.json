@@ -18,9 +18,9 @@
   },
   "homepage": "https://github.com/aciccarello/netlify-plugin-webmentions#readme",
   "dependencies": {
-    "@aciccarello/webmention": "^1.4.6"
+    "@aciccarello/webmention": "^2.0.0"
   },
   "devDependencies": {
-    "prettier": "^2.2.1"
+    "prettier": "^3.9.6"
   }
 }

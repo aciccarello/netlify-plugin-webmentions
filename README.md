@@ -30,7 +30,9 @@ Then add the following lines to your `netlify.toml` file:
 	feedPath = "/feed.xml"
 
 	# Maximum number of feed entries to check for mentions (optional, default: 1)
-	limit = 1
+  feedLimit = 1
+	# Maximum number of links to send mentions to (optional, default: 10)
+	limit = 10
 ```
 
 Note: The `[[plugins]]` line is required for each plugin, even if you have other plugins in your `netlify.toml` file already.
