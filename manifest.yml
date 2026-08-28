@@ -3,6 +3,10 @@ inputs:
   - name: baseUrl
     description: The base url of your site
   - name: feedPath
-    description: "Path to your site's feed, without a leading slash (Default: feed.xml)"
+    description: "Path to your site's feed (Default: site root)"
   - name: limit
-    description: "Maximum number of feed entries to check (Default: 1)"
+    description: "Maximum number of webmentions to send (Default: 10)"
+  - name: feedLimit
+    description: "Maximum number of feed entries to check (Default: 5)"
+  - name: since
+    description: "Date since to fetch webmentions from in ISO 8601 format. Use old date to override. (Default: latest date in feed prior to build)"

@@ -12,9 +12,10 @@ const {
 } = process.env;
 
 function getFeedUrl(inputs) {
-  const feedPath = inputs.feedPath || WEBMENTION_FEED_PATH || "/";
+  const feedPath = inputs.feedPath || WEBMENTION_FEED_PATH || "";
   const baseUrl = inputs.baseUrl || WEBMENTION_BASE_URL || URL;
-  return `${baseUrl.replace(/\$/, "")}/${feedPath}`;
+  // Ensure there are no leading or trailing slashes in the base URL and feed path
+  return `${baseUrl.replace(/\$/, "")}/${feedPath.replace(/^\//, "")}`;
 }
 
 // Shared between onPreBuild and onSuccess within the same build run.
@@ -46,7 +47,7 @@ module.exports = {
   },
   async onSuccess({ utils, constants, inputs }) {
     const limit = inputs.limit || WEBMENTION_LIMIT || 10;
-    const feedLimit = inputs.feedLimit || WEBMENTION_FEED_LIMIT || 10;
+    const feedLimit = inputs.feedLimit || WEBMENTION_FEED_LIMIT || 5;
     const since =
       inputs.since || WEBMENTION_SINCE || discoveredSinceDate || undefined;
 
