@@ -1,6 +1,3 @@
-// Uses the CJS compatibility wrapper from @aciccarello/webmention
-const { Webmention } = require("@aciccarello/webmention");
-
 const {
   CONTEXT,
   URL,
@@ -61,6 +58,8 @@ module.exports = {
     }
 
     try {
+      const { Webmention } = await import("@aciccarello/webmention");
+
       await new Promise((resolve, reject) => {
         console.log(
           `Discovering up to ${limit} Webmentions in ${feedUrl} with a limit of ${feedLimit} ${
