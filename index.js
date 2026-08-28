@@ -26,8 +26,8 @@ module.exports = {
     try {
       await new Promise((resolve, reject) => {
         console.log(
-          `Discovering Webmentions in ${feedUrl} with a limit of ${limit} ${
-            limit === 1 ? "entry" : "entries"
+          `Discovering up to ${limit} Webmentions in ${feedUrl} with a limit of ${feedLimit} ${
+            feedLimit === 1 ? "entry" : "entries"
           }`
         );
         console.log("");
