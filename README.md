@@ -29,8 +29,8 @@ Then add the following lines to your `netlify.toml` file:
 	# Path to the feed URL (optional, default: /feed.xml)
 	feedPath = "/feed.xml"
 
-	# Maximum number of feed entries to check for mentions (optional, default: 1)
-  feedLimit = 1
+	# Maximum number of feed entries to check for mentions (optional, default: 5)
+  feedLimit = 5
 	# Maximum number of links to send mentions to (optional, default: 10)
 	limit = 10
 ```

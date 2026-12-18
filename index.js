@@ -12,7 +12,7 @@ function getFeedUrl(inputs) {
   const feedPath = inputs.feedPath || WEBMENTION_FEED_PATH || "";
   const baseUrl = inputs.baseUrl || WEBMENTION_BASE_URL || URL;
   // Ensure there are no leading or trailing slashes in the base URL and feed path
-  return `${baseUrl.replace(/\$/, "")}/${feedPath.replace(/^\//, "")}`;
+  return `${baseUrl.replace(/\/$/, "")}/${feedPath.replace(/^\//, "")}`;
 }
 
 // Shared between onPreBuild and onSuccess within the same build run.
@@ -58,55 +58,101 @@ module.exports = {
     }
 
     try {
-      const { Webmention } = await import("@aciccarello/webmention");
+      const { discoverAndSendWebmentions } =
+        await import("@aciccarello/webmention");
 
-      await new Promise((resolve, reject) => {
-        console.log(
-          `Discovering up to ${limit} Webmentions in ${feedUrl} with a limit of ${feedLimit} ${
-            feedLimit === 1 ? "entry" : "entries"
-          }${since ? ` since ${since}` : ""}`,
-        );
-        console.log("");
+      /** @type {Set<string>} List of entry (post) URLs */
+      const entries = new Set();
+      /** @type {Set<string>} List of webmention endpoint URLs */
+      const endpoints = new Set();
+      const sent = [];
+      const errors = [];
 
-        const wm = new Webmention({ limit, feedLimit, send: true, since });
+      const entryPlural = pluralize("entry", "entries");
+      const webmentionPlural = pluralize("webmention");
+      const linkPlural = pluralize("link");
+      const wasPlural = pluralize("was", "were");
 
-        wm.on("error", (e) => reject(e));
+      console.log(
+        `Discovering up to ${limit} Webmentions in ${feedUrl} with a limit of ${feedLimit} ${entryPlural(feedLimit)}${since ? ` since ${since}` : ""}`,
+      );
+      console.log("");
 
-        wm.on("endpoints", (res) => {
-          if (res.length === 0) {
-            if (wm.mentions.length) {
-              console.log(
-                `No webmention endpoints found on ${wm.mentions.length} entries`,
-              );
-            } else {
-              console.log("No webmention endpoints found");
-            }
-          } else {
-            res.forEach(({ source, target }) => {
-              console.log(`Found link to ${target} on ${source} page`);
-            });
+      for await (const result of discoverAndSendWebmentions(feedUrl, {
+        limit,
+        feedLimit,
+        send: false,
+        since,
+        log: (event) => {
+          if (event.type === "entry") {
+            entries.add(event.url);
           }
-          console.log("");
-        });
-
-        wm.on("sent", (res) => {
-          console.log(
-            `Sent ${res.source} to ${res.endpoint.url} (${res.endpoint.type})`,
+        },
+      })) {
+        endpoints.add(result.endpoint);
+        console.log(`Found link to ${result.target} on ${result.source} page`);
+        if (result.error) {
+          errors.push(result);
+          console.error(
+            `Error sending mention to ${result.endpoint}: ${result.error}`,
           );
-          if (res.error) {
-            console.log(`Error sending to ${res.endpoint.url}: ${res.error}`);
+        } else {
+          sent.push(result);
+          console.log(`Sent ${result.source} to ${result.endpoint}`);
+        }
+      }
+      console.log("");
+
+      if (endpoints.size === 0) {
+        if (entries.size > 0) {
+          console.log(
+            `No webmention endpoints found on ${entries.size} entries`,
+          );
+        } else {
+          console.log("No webmention endpoints found");
+        }
+        console.log("");
+      }
+
+      let summary =
+        `${sent.length} ${webmentionPlural(sent.length)} sent` +
+        ` from ${entries.size} checked ${entryPlural(entries.size)}`;
+
+      let text = `${entries.size || "No"} ${entryPlural(entries.size)} found`;
+      if (since) {
+        text += ` that ${wasPlural(entries.size)} published/updated since ${since}`;
+      }
+      text += ` (feedLimit: ${feedLimit})`;
+      if (entries.size > 0) {
+        text += ` [${Array.from(entries).join(", ")}]`;
+        text += ` containing ${endpoints.size || "no"} ${linkPlural(endpoints.size)}`;
+        if (endpoints.size > 0) {
+          text += ` [${Array.from(endpoints).join(", ")}]`;
+          text += ` with ${sent.length || "no"} ${webmentionPlural(sent.length)} sent`;
+          text += ` (limit: ${limit})`;
+          if (sent.length > 0) {
+            text += ` [${sent.map((s) => s.endpoint).join(", ")}]`;
           }
-          console.log("");
-        });
+        }
+      }
+      if (errors.length > 0) {
+        text += ` with the following ${errors.length === 1 ? "error" : "errors"}: [${errors.map((e) => e.endpoint + ": " + e.error).join(", ")}]`;
+      }
 
-        wm.on("end", () => {
-          resolve();
-        });
-
-        wm.fetch(feedUrl);
+      utils.status.show({
+        title: "Webmention Sender",
+        summary,
+        text,
       });
     } catch (e) {
       utils.build.failPlugin(e);
     }
   },
 };
+
+/** Util to create a function that returns the singular or plural form based on the count */
+function pluralize(singular, plural = singular + "s") {
+  return function (count) {
+    return count === 1 ? singular : plural;
+  };
+}
