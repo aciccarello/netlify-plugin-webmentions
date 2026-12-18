@@ -1,6 +1,6 @@
 {
   "name": "@aciccarello/netlify-plugin-webmentions",
-  "version": "3.0.0-beta.4",
+  "version": "3.0.0",
   "description": "Automatically discover any webmentions and send them after every production build",
   "main": "index.js",
   "repository": {
